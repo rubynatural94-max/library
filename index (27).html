@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eket Library — Catalogue</title>
+<meta name="description" content="Eket Library, Eket, Akwa Ibom State — search the catalogue, check availability, and learn about the library.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<style>
+:root{
+  --bg:#F3EEE1;
+  --bg-alt:#E8E0CC;
+  --panel:#FFFDF8;
+  --ink:#241F1A;
+  --ink-soft:#5B5344;
+  --primary:#16342A;
+  --primary-light:#1F4237;
+  --primary-dark:#0D2018;
+  --accent:#C6A15B;
+  --accent-light:#E3C989;
+  --line:rgba(22,52,42,0.14);
+  --line-soft:rgba(22,52,42,0.08);
+  --available:#3E7A54;
+  --overdue:#7A2E27;
+  --radius:2px;
+  --shadow:0 1px 2px rgba(22,52,42,0.06),0 8px 24px -12px rgba(22,52,42,0.18);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--ink);font-family:'Work Sans',sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+h1,h2,h3,h4{font-family:'Fraunces',serif;font-weight:600;letter-spacing:-0.01em;color:var(--primary-dark);}
+.mono{font-family:'IBM Plex Mono',monospace;}
+a{color:inherit;text-decoration:none;}
+img{max-width:100%;display:block;}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px;}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:10px;}
+.eyebrow::before{content:"";width:22px;height:1px;background:var(--accent);display:inline-block;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 26px;border-radius:var(--radius);border:1px solid transparent;font-family:'Work Sans',sans-serif;font-weight:600;font-size:14.5px;cursor:pointer;transition:all .18s ease;letter-spacing:0.01em;}
+.btn-primary{background:var(--primary);color:#F5F0E4;}
+.btn-primary:hover{background:var(--primary-light);}
+.btn-outline{background:transparent;border-color:var(--primary);color:var(--primary);}
+.btn-outline:hover{background:var(--primary);color:#F5F0E4;}
+.btn-accent{background:var(--accent);color:var(--primary-dark);}
+.btn-accent:hover{background:var(--accent-light);}
+.btn-sm{padding:8px 16px;font-size:13px;}
+.btn-block{width:100%;}
+
+/* Header */
+header{position:sticky;top:0;z-index:100;background:rgba(243,238,225,0.94);border-bottom:1px solid var(--line);}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;max-width:1180px;margin:0 auto;}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Fraunces',serif;font-weight:700;font-size:20px;color:var(--primary-dark);}
+.logo .mark{width:34px;height:34px;border:1.5px solid var(--primary-dark);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;}
+.navlinks{display:flex;gap:30px;align-items:center;}
+.navlinks a{font-size:14.5px;font-weight:500;color:var(--ink-soft);padding:6px 0;border-bottom:2px solid transparent;transition:all .15s;}
+.navlinks a:hover,.navlinks a.active{color:var(--primary-dark);border-bottom-color:var(--accent);}
+.burger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:6px;}
+.burger span{width:24px;height:2px;background:var(--primary-dark);display:block;}
+
+/* Hero */
+.hero{padding:64px 0 52px;position:relative;overflow:hidden;}
+.hero-grid{display:grid;grid-template-columns:1.1fr 0.9fr;gap:56px;align-items:center;}
+.hero h1{font-size:clamp(32px,4.2vw,50px);line-height:1.06;margin:16px 0 18px;}
+.hero h1 em{font-style:italic;color:var(--accent);}
+.hero p{font-size:16.5px;color:var(--ink-soft);max-width:460px;margin-bottom:26px;}
+.hero-stats{display:flex;gap:32px;margin-top:36px;padding-top:24px;border-top:1px solid var(--line);}
+.hero-stat .num{font-family:'IBM Plex Mono',monospace;font-size:25px;font-weight:500;color:var(--primary-dark);}
+.hero-stat .label{font-size:11.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.06em;margin-top:2px;}
+.hero-visual{aspect-ratio:4/5;background:var(--primary-dark);border-radius:var(--radius);position:relative;overflow:hidden;display:flex;align-items:flex-end;background-image:repeating-linear-gradient(115deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 1px, transparent 1px, transparent 34px),linear-gradient(160deg, var(--primary-dark), #08130D 78%);}
+.hero-visual::before{content:"";position:absolute;top:24px;right:24px;width:60px;height:60px;border:1px solid rgba(227,201,137,0.5);border-radius:50%;}
+.hero-visual .stamp{position:absolute;top:26px;left:24px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.12em;color:rgba(245,240,228,0.55);text-transform:uppercase;}
+.hero-visual .plot{padding:26px;color:#F5F0E4;width:100%;}
+.hero-visual .plot .addr{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accent-light);letter-spacing:0.04em;}
+.hero-visual .plot h3{color:#F5F0E4;font-size:22px;margin:8px 0 12px;}
+.hero-visual .plot .specs{display:flex;gap:16px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:rgba(245,240,228,0.7);border-top:1px solid rgba(245,240,228,0.18);padding-top:12px;}
+
+/* Search panel */
+.search-panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-top:-26px;position:relative;z-index:5;}
+.search-row{display:grid;grid-template-columns:2fr 1fr auto;gap:14px;align-items:end;}
+.field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-soft);margin-bottom:7px;font-weight:600;}
+.field input,.field select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:var(--radius);font-family:'Work Sans',sans-serif;font-size:14px;background:var(--bg);color:var(--ink);}
+.field input:focus,.field select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent);}
+
+/* Sections */
+section{padding:56px 0;}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:32px;gap:20px;flex-wrap:wrap;}
+.section-head h2{font-size:clamp(24px,3vw,32px);margin-top:8px;}
+.section-head p{color:var(--ink-soft);max-width:440px;}
+
+/* Book grid & cards */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+.bcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform .15s ease, box-shadow .15s ease;display:flex;flex-direction:column;}
+.bcard:hover{transform:translateY(-3px);box-shadow:var(--shadow);}
+.bcard .spine{height:8px;background:var(--primary);}
+.bcard .body{padding:16px 16px 15px;flex:1;display:flex;flex-direction:column;}
+.bcard .callno{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accent);margin-bottom:8px;}
+.bcard h4{font-size:16px;line-height:1.3;margin-bottom:4px;}
+.bcard .author{font-size:13px;color:var(--ink-soft);margin-bottom:12px;}
+.bcard .foot{margin-top:auto;}
+.badge{display:inline-flex;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;}
+.b-available{background:#E4EEE7;color:var(--available);}
+.b-out{background:#F2E9CE;color:#9A7B1F;}
+.b-overdue{background:#F4E2DE;color:var(--overdue);}
+
+.chip-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;}
+.chip{padding:7px 15px;border-radius:20px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:600;color:var(--ink-soft);cursor:pointer;transition:all .15s ease;}
+.chip:hover{border-color:var(--primary);}
+.chip.active{background:var(--primary);color:#F5F0E4;border-color:var(--primary);}
+
+.loader,.empty-state{grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--ink-soft);}
+.empty-state h3{margin-bottom:6px;color:var(--primary-dark);}
+.skeleton{background:linear-gradient(90deg,var(--bg-alt) 25%,var(--bg) 37%,var(--bg-alt) 63%);background-size:400% 100%;animation:shimmer 1.4s ease infinite;border-radius:var(--radius);}
+@keyframes shimmer{0%{background-position:100% 0;}100%{background-position:0 0;}}
+
+/* Ledger rows (About / Contact) */
+.about-grid{display:grid;grid-template-columns:1.1fr 0.9fr;gap:48px;align-items:start;}
+.ledger{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);}
+.ledger-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line-soft);font-size:14px;}
+.ledger-row:last-child{border-bottom:none;}
+.ledger-row .k{color:var(--ink-soft);}
+.ledger-row .v{font-weight:600;text-align:right;}
+
+/* Rules */
+.rules-list{list-style:none;counter-reset:rule;}
+.rules-list li{counter-increment:rule;padding:14px 16px 14px 54px;position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;}
+.rules-list li::before{content:counter(rule);position:absolute;left:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:var(--primary);color:var(--accent-light);font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;}
+
+/* Contact form */
+.form-field{margin-bottom:16px;}
+.form-field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;color:var(--ink-soft);}
+.form-field input,.form-field select,.form-field textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:2px;background:var(--panel);font-size:14px;font-family:inherit;}
+.form-field textarea{resize:vertical;min-height:80px;}
+.msg{padding:11px 13px;border-radius:2px;font-size:13px;margin-top:14px;display:none;}
+.msg.ok{background:#E4EEE7;color:var(--available);display:block;}
+.msg.err{background:#F4E2DE;color:var(--overdue);display:block;}
+
+/* Book detail */
+.detail-grid{display:grid;grid-template-columns:0.85fr 1.15fr;gap:48px;}
+.detail-cover{aspect-ratio:3/4;background:var(--primary-dark);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;color:var(--accent-light);font-family:'Fraunces',serif;font-size:15px;text-align:center;padding:24px;}
+.spec-list{margin:20px 0;border-top:1px solid var(--line);}
+.spec-item{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line-soft);font-size:14px;}
+.spec-item .k{color:var(--ink-soft);}
+.spec-item .v{font-weight:600;}
+
+/* Footer */
+footer{background:var(--primary-dark);color:rgba(245,240,228,0.65);padding:48px 0 26px;margin-top:20px;}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:36px;padding-bottom:32px;border-bottom:1px solid rgba(245,240,228,0.12);}
+.foot-grid .logo{color:#F5F0E4;}
+.foot-grid .logo .mark{border-color:rgba(245,240,228,0.5);}
+.foot-grid p{margin-top:14px;font-size:13.5px;}
+.foot-grid h4{color:rgba(245,240,228,0.9);font-size:13px;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:14px;}
+.foot-grid a{display:block;font-size:13.5px;margin-bottom:9px;color:rgba(245,240,228,0.65);}
+.foot-bottom{padding-top:22px;font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+
+.page{display:none;}
+.page.active{display:block;animation:fade-in .2s ease;}
+@keyframes fade-in{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+@media(max-width:900px){
+  .hero-grid,.detail-grid,.about-grid{grid-template-columns:1fr;}
+  .hero-visual{display:none;}
+  .grid{grid-template-columns:repeat(2,1fr);}
+  .search-row{grid-template-columns:1fr;}
+  .navlinks{position:fixed;top:66px;left:0;right:0;background:var(--bg);flex-direction:column;align-items:stretch;padding:10px;border-bottom:1px solid var(--line);transform:translateY(-8px);opacity:0;pointer-events:none;transition:all .18s ease;}
+  .navlinks.open{transform:translateY(0);opacity:1;pointer-events:auto;}
+  .navlinks a{padding:12px 14px;border-bottom:1px solid var(--line-soft);}
+  .burger{display:flex;}
+  .foot-grid{grid-template-columns:1fr;}
+}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a href="#/home" class="logo"><span class="mark" id="logoMark">EL</span> <span id="logoText">Eket Library</span></a>
+    <nav class="navlinks" id="navlinks">
+      <a href="#/home" data-route="/home">Home</a>
+      <a href="#/about" data-route="/about">About</a>
+      <a href="#/catalogue" data-route="/catalogue">Catalogue</a>
+      <a href="#/search" data-route="/search">Search</a>
+      <a href="#/rules" data-route="/rules">Library Rules</a>
+      <a href="#/contact" data-route="/contact">Contact</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<div id="app">
+
+<!-- HOME -->
+<div class="page" id="page-home">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Eket Library · Eket, Akwa Ibom State</div>
+          <h1>Find what you're looking for <em>on the shelf</em>.</h1>
+          <p id="heroTagline">Search our catalogue by title, author, subject or ISBN — see real-time availability before you visit.</p>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;">
+            <a href="#/catalogue" class="btn btn-primary">Browse the catalogue</a>
+            <a href="#/search" class="btn btn-outline">Search books</a>
+          </div>
+          <div class="hero-stats" id="heroStats">
+            <div class="hero-stat"><div class="num">—</div><div class="label">Titles catalogued</div></div>
+            <div class="hero-stat"><div class="num">—</div><div class="label">Copies available</div></div>
+            <div class="hero-stat"><div class="num">—</div><div class="label">Subject categories</div></div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="stamp">Accession Register · Eket LGA</div>
+          <div class="plot" id="heroFeatured">
+            <div class="addr">Featured</div>
+            <h3>New arrivals</h3>
+            <div class="specs"><span>Updated live</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="search-panel">
+      <div class="search-row">
+        <div class="field"><label>Title, author, ISBN or subject</label><input type="text" id="homeSearchInput" placeholder="e.g. Things Fall Apart, Achebe..."></div>
+        <div class="field"><label>Category</label><select id="homeSearchCategory"><option value="">Any</option></select></div>
+        <button class="btn btn-primary" id="btnHomeSearch">Search</button>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <div><div class="eyebrow">Recently Added</div><h2>New on the shelf</h2></div>
+        <a href="#/catalogue" class="btn btn-outline btn-sm">View full catalogue →</a>
+      </div>
+      <div class="grid" id="recentGrid"><div class="loader">Loading titles…</div></div>
+    </div>
+  </section>
+</div>
+
+<!-- CATALOGUE -->
+<div class="page" id="page-catalogue">
+  <section style="padding-bottom:0;">
+    <div class="wrap">
+      <div class="eyebrow">Book Catalogue</div>
+      <h2 style="margin:12px 0 24px;">Browse by subject</h2>
+      <div class="chip-bar" id="catalogueChips"><span class="chip active" data-cat="">All Subjects</span></div>
+    </div>
+  </section>
+  <section style="padding-top:0;">
+    <div class="wrap">
+      <div id="catalogueMeta" style="color:var(--ink-soft);font-size:13.5px;margin-bottom:16px;"></div>
+      <div class="grid" id="catalogueGrid"><div class="loader">Loading titles…</div></div>
+    </div>
+  </section>
+</div>
+
+<!-- SEARCH -->
+<div class="page" id="page-search">
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">Search</div>
+      <h2 style="margin:12px 0 24px;">Search books</h2>
+      <div class="search-panel" style="margin-top:0;">
+        <div class="search-row">
+          <div class="field"><label>Title, author, ISBN or subject</label><input type="text" id="searchInput" placeholder="Start typing…"></div>
+          <div class="field"><label>Category</label><select id="searchCategory"><option value="">Any</option></select></div>
+          <button class="btn btn-primary" id="btnSearch">Search</button>
+        </div>
+      </div>
+      <div id="searchMeta" style="color:var(--ink-soft);font-size:13.5px;margin:24px 0 16px;"></div>
+      <div class="grid" id="searchGrid">
+        <div class="empty-state"><h3>Start typing to search</h3><p>Results update as you search.</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- BOOK DETAIL -->
+<div class="page" id="page-detail">
+  <section>
+    <div class="wrap" id="detailWrap"><div class="loader">Loading book…</div></div>
+  </section>
+</div>
+
+<!-- ABOUT -->
+<div class="page" id="page-about">
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">About</div>
+      <h2 style="margin:12px 0 20px;max-width:600px;">About the Library</h2>
+      <div class="about-grid">
+        <div><p id="aboutText" style="color:var(--ink-soft);">Loading…</p></div>
+        <div class="ledger">
+          <div class="eyebrow" style="margin-bottom:16px;">At a glance</div>
+          <div class="ledger-row"><span class="k">Address</span><span class="v" id="aboutAddress">—</span></div>
+          <div class="ledger-row"><span class="k">Opening hours</span><span class="v" id="aboutHours" style="white-space:pre-line;">—</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- LIBRARY RULES -->
+<div class="page" id="page-rules">
+  <section>
+    <div class="wrap" style="max-width:720px;">
+      <div class="eyebrow">Policies</div>
+      <h2 style="margin:12px 0 24px;">Library Rules</h2>
+      <ol class="rules-list" id="rulesList"><li>Loading…</li></ol>
+    </div>
+  </section>
+</div>
+
+<!-- CONTACT -->
+<div class="page" id="page-contact">
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">Get in touch</div>
+      <h2 style="margin:12px 0 24px;">Contact Information</h2>
+      <div class="about-grid">
+        <div class="ledger">
+          <div class="eyebrow" style="margin-bottom:16px;">Library Desk</div>
+          <div class="ledger-row"><span class="k">Address</span><span class="v" id="contactAddress">—</span></div>
+          <div class="ledger-row"><span class="k">Phone</span><span class="v" id="contactPhone">—</span></div>
+          <div class="ledger-row"><span class="k">Email</span><span class="v" id="contactEmail">—</span></div>
+          <div class="ledger-row"><span class="k">Hours</span><span class="v" id="contactHours" style="white-space:pre-line;text-align:right;">—</span></div>
+        </div>
+        <div>
+          <h3 style="font-size:18px;margin-bottom:14px;">Send a general enquiry</h3>
+          <form id="contactForm">
+            <div class="form-field"><label>Full name</label><input type="text" id="cName" required></div>
+            <div class="form-field"><label>Phone</label><input type="tel" id="cPhone" required></div>
+            <div class="form-field"><label>Email (optional)</label><input type="email" id="cEmail"></div>
+            <div class="form-field"><label>Message</label><textarea id="cMessage" required placeholder="How can we help?"></textarea></div>
+            <button class="btn btn-primary" type="submit">Send message</button>
+            <div class="msg" id="contactMsg"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+</div><!-- /app -->
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a href="#/home" class="logo"><span class="mark">EL</span> <span id="footLogoText">Eket Library</span></a>
+        <p>Computerized cataloguing and circulation for the Eket community, Akwa Ibom State.</p>
+      </div>
+      <div>
+        <h4>Navigate</h4>
+        <a href="#/catalogue">Catalogue</a>
+        <a href="#/search">Search</a>
+        <a href="#/about">About</a>
+        <a href="#/contact">Contact</a>
+      </div>
+      <div>
+        <h4>Library Desk</h4>
+        <a href="#/contact" id="footAddress">Eket, Akwa Ibom State</a>
+        <a href="#/contact" id="footPhone">—</a>
+        <a href="#/contact" id="footEmail">—</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>A project by Ambrose Bright Uko · Heritage Polytechnic, Ikot Udota, Eket</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ---------- Firebase config ----------
+const firebaseConfig = {
+  apiKey: "AIzaSyC-qJrnGLJrEUIGCuMcmuABAwaCIpHnPi4",
+  authDomain: "cataloguing-2c370.firebaseapp.com",
+  projectId: "cataloguing-2c370",
+  storageBucket: "cataloguing-2c370.firebasestorage.app",
+  messagingSenderId: "701085264314",
+  appId: "1:701085264314:web:4f9804c3a3a96175881583"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+// ---------- State ----------
+let allBooks = [];
+let currentCatalogueCat = '';
+
+// ---------- Helpers ----------
+function escapeHtml(s){ if(s==null) return ''; return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function fmtDate(v){
+  if(!v) return '—';
+  const d = v && v.toDate ? v.toDate() : new Date(v);
+  if(isNaN(d)) return '—';
+  return d.toLocaleDateString('en-NG',{day:'2-digit',month:'short',year:'numeric'});
+}
+function skeletons(n){ return Array.from({length:n}).map(()=>`<div class="bcard"><div class="skeleton" style="height:120px;"></div></div>`).join(''); }
+
+function bookCard(b){
+  const avail = Number(b.copiesAvailable||0);
+  const badge = avail>0 ? `<span class="badge b-available">${avail} Available</span>` : `<span class="badge b-out">On Loan</span>`;
+  return `
+  <div class="bcard" onclick="location.hash='#/book/${b.id}'">
+    <div class="spine"></div>
+    <div class="body">
+      <div class="callno mono">${escapeHtml(b.callNumber||'—')}</div>
+      <h4>${escapeHtml(b.title||'Untitled')}</h4>
+      <div class="author">${escapeHtml(b.author||'Unknown author')}</div>
+      <div class="foot">${badge}</div>
+    </div>
+  </div>`;
+}
+
+// ---------- Data ----------
+function loadBooks(){
+  document.getElementById('recentGrid').innerHTML = skeletons(4);
+  document.getElementById('catalogueGrid').innerHTML = skeletons(8);
+  db.collection('books').get().then(snap=>{
+    allBooks = snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderHeroStats();
+    renderRecent();
+    renderCategorySelects();
+    renderCatalogueChips();
+    renderCatalogueGrid();
+    renderSearchGrid();
+  }).catch(err=>{
+    console.error(err);
+    const msg = `<div class="empty-state"><h3>Couldn't load the catalogue</h3><p>Check that Firebase is configured and Firestore rules are published.</p></div>`;
+    document.getElementById('recentGrid').innerHTML = msg;
+    document.getElementById('catalogueGrid').innerHTML = msg;
+  });
+}
+
+function renderHeroStats(){
+  const total = allBooks.length;
+  const avail = allBooks.reduce((s,b)=>s+Number(b.copiesAvailable||0),0);
+  const cats = new Set(allBooks.map(b=>b.category).filter(Boolean)).size;
+  document.getElementById('heroStats').innerHTML = `
+    <div class="hero-stat"><div class="num">${total}</div><div class="label">Titles catalogued</div></div>
+    <div class="hero-stat"><div class="num">${avail}</div><div class="label">Copies available</div></div>
+    <div class="hero-stat"><div class="num">${cats}</div><div class="label">Subject categories</div></div>`;
+}
+
+function renderRecent(){
+  const sorted = [...allBooks].sort((a,b)=>{
+    const ta = a.dateAdded && a.dateAdded.toMillis ? a.dateAdded.toMillis() : 0;
+    const tb = b.dateAdded && b.dateAdded.toMillis ? b.dateAdded.toMillis() : 0;
+    return tb-ta;
+  }).slice(0,4);
+  const grid = document.getElementById('recentGrid');
+  grid.innerHTML = sorted.length ? sorted.map(bookCard).join('') : `<div class="empty-state"><h3>No books catalogued yet</h3></div>`;
+}
+
+function renderCategorySelects(){
+  const cats = [...new Set(allBooks.map(b=>b.category).filter(Boolean))].sort();
+  const opts = `<option value="">Any</option>` + cats.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  document.getElementById('homeSearchCategory').innerHTML = opts;
+  document.getElementById('searchCategory').innerHTML = opts;
+}
+
+function renderCatalogueChips(){
+  const cats = [...new Set(allBooks.map(b=>b.category).filter(Boolean))].sort();
+  const bar = document.getElementById('catalogueChips');
+  bar.innerHTML = `<span class="chip ${currentCatalogueCat===''?'active':''}" data-cat="">All Subjects</span>` +
+    cats.map(c=>`<span class="chip ${currentCatalogueCat===c?'active':''}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</span>`).join('');
+  bar.querySelectorAll('.chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      currentCatalogueCat = chip.dataset.cat;
+      renderCatalogueChips();
+      renderCatalogueGrid();
+    });
+  });
+}
+
+function renderCatalogueGrid(){
+  const results = allBooks.filter(b=> !currentCatalogueCat || b.category===currentCatalogueCat );
+  document.getElementById('catalogueMeta').textContent = `${results.length} title${results.length===1?'':'s'}`;
+  const grid = document.getElementById('catalogueGrid');
+  grid.innerHTML = results.length ? results.map(bookCard).join('') : `<div class="empty-state"><h3>No titles in this subject yet</h3></div>`;
+}
+
+function runSearch(inputId, catId, gridId, metaId){
+  const q = document.getElementById(inputId).value.trim().toLowerCase();
+  const cat = document.getElementById(catId).value;
+  let results = allBooks;
+  if(cat) results = results.filter(b=>b.category===cat);
+  if(q) results = results.filter(b=> [b.title,b.author,b.isbn,b.category,b.publisher].some(f=>(f||'').toLowerCase().includes(q)) );
+  const grid = document.getElementById(gridId);
+  const meta = document.getElementById(metaId);
+  if(!q && !cat){
+    meta.textContent = '';
+    grid.innerHTML = `<div class="empty-state"><h3>Start typing to search</h3><p>Results update as you search.</p></div>`;
+    return;
+  }
+  meta.textContent = `${results.length} result${results.length===1?'':'s'}`;
+  grid.innerHTML = results.length ? results.map(bookCard).join('') : `<div class="empty-state"><h3>No matches found</h3><p>Try a different title, author, or subject.</p></div>`;
+}
+function renderSearchGrid(){ runSearch('searchInput','searchCategory','searchGrid','searchMeta'); }
+
+document.getElementById('btnSearch').addEventListener('click', renderSearchGrid);
+document.getElementById('searchInput').addEventListener('input', renderSearchGrid);
+document.getElementById('searchCategory').addEventListener('change', renderSearchGrid);
+
+document.getElementById('btnHomeSearch').addEventListener('click', ()=>{
+  document.getElementById('searchInput').value = document.getElementById('homeSearchInput').value;
+  document.getElementById('searchCategory').value = document.getElementById('homeSearchCategory').value;
+  location.hash = '#/search';
+  setTimeout(renderSearchGrid, 30);
+});
+
+// ---------- Book detail ----------
+function renderDetail(id){
+  const wrap = document.getElementById('detailWrap');
+  wrap.innerHTML = `<div class="loader">Loading book…</div>`;
+  const cached = allBooks.find(b=>b.id===id);
+  const go = (b)=>{
+    if(!b){ wrap.innerHTML = `<div class="empty-state"><h3>Book not found</h3><p>It may have been removed. <a href="#/catalogue" class="btn btn-outline btn-sm" style="margin-top:14px;display:inline-flex;">Back to catalogue</a></p></div>`; return; }
+    const avail = Number(b.copiesAvailable||0);
+    wrap.innerHTML = `
+      <a href="#/catalogue" style="font-size:13px;color:var(--ink-soft);display:inline-block;margin-bottom:20px;">← Back to catalogue</a>
+      <div class="detail-grid">
+        <div>
+          <div class="detail-cover">${escapeHtml(b.callNumber||'—')}<br><br>${escapeHtml(b.title||'')}</div>
+        </div>
+        <div>
+          <div class="eyebrow">${escapeHtml(b.category||'General')}</div>
+          <h2 style="margin:10px 0 6px;">${escapeHtml(b.title||'Untitled')}</h2>
+          <div class="mono" style="color:var(--ink-soft);font-size:13px;">${escapeHtml(b.author||'Unknown author')}</div>
+          <div style="margin-top:14px;">${avail>0 ? `<span class="badge b-available">${avail} Available Now</span>` : `<span class="badge b-out">Currently On Loan</span>`}</div>
+          <div class="spec-list">
+            <div class="spec-item"><div class="k">Publisher</div><div class="v">${escapeHtml(b.publisher||'—')}</div></div>
+            <div class="spec-item"><div class="k">Publication Year</div><div class="v">${escapeHtml(String(b.year||'—'))}</div></div>
+            <div class="spec-item"><div class="k">Edition</div><div class="v">${escapeHtml(b.edition||'—')}</div></div>
+            <div class="spec-item"><div class="k">ISBN</div><div class="v">${escapeHtml(b.isbn||'—')}</div></div>
+            <div class="spec-item"><div class="k">Shelf Location</div><div class="v">${escapeHtml(b.shelfLocation||'—')}</div></div>
+            <div class="spec-item"><div class="k">Copies</div><div class="v">${avail} of ${b.copiesTotal||0} available</div></div>
+          </div>
+          <h3 style="font-size:16px;margin-bottom:8px;">Description</h3>
+          <p style="color:var(--ink-soft);">${escapeHtml(b.description || 'No further description on file. Visit the library or contact us to borrow this title.')}</p>
+        </div>
+      </div>`;
+  };
+  if(cached){ go(cached); }
+  else{ db.collection('books').doc(id).get().then(doc=>go(doc.exists?{id:doc.id,...doc.data()}:null)).catch(()=>go(null)); }
+}
+
+// ---------- Settings-driven content ----------
+function loadSettings(){
+  db.collection('settings').doc('general').get().then(doc=>{
+    const s = doc.exists ? doc.data() : {};
+    const libName = s.libraryName || 'Eket Library';
+    document.getElementById('logoText').textContent = libName;
+    document.getElementById('footLogoText').textContent = libName;
+    document.title = libName + ' — Catalogue';
+    if(s.tagline) document.getElementById('heroTagline').textContent = s.tagline;
+    document.getElementById('aboutText').textContent = s.aboutText || 'Information about the library will appear here once added by staff.';
+    document.getElementById('aboutAddress').textContent = s.address || '—';
+    document.getElementById('aboutHours').textContent = s.openingHours || '—';
+    document.getElementById('contactAddress').textContent = s.address || '—';
+    document.getElementById('contactPhone').textContent = s.phone || '—';
+    document.getElementById('contactEmail').textContent = s.email || '—';
+    document.getElementById('contactHours').textContent = s.openingHours || '—';
+    document.getElementById('footAddress').textContent = s.address || 'Eket, Akwa Ibom State';
+    document.getElementById('footPhone').textContent = s.phone || '—';
+    document.getElementById('footEmail').textContent = s.email || '—';
+
+    const rules = (s.rulesText||'').split('\n').map(r=>r.trim()).filter(Boolean);
+    document.getElementById('rulesList').innerHTML = rules.length ? rules.map(r=>`<li>${escapeHtml(r)}</li>`).join('') : `<li>No rules published yet.</li>`;
+  }).catch(err=>console.error(err));
+}
+
+// ---------- Contact form ----------
+document.getElementById('contactForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  const msgBox = document.getElementById('contactMsg');
+  const name = document.getElementById('cName').value.trim();
+  const phone = document.getElementById('cPhone').value.trim();
+  const email = document.getElementById('cEmail').value.trim();
+  const message = document.getElementById('cMessage').value.trim();
+  if(!name || !phone || !message){ msgBox.className='msg err'; msgBox.textContent='Please fill in all required fields.'; return; }
+  btn.disabled = true; btn.textContent = 'Sending…';
+  db.collection('enquiries').add({
+    name, phone, email, message, status:'New', createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(()=>{
+    msgBox.className='msg ok'; msgBox.textContent="Message sent — we'll be in touch soon.";
+    btn.textContent='Sent ✓';
+    e.target.reset();
+  }).catch(err=>{
+    console.error(err);
+    msgBox.className='msg err'; msgBox.textContent='Something went wrong. Please try again.';
+    btn.disabled=false; btn.textContent='Send message';
+  });
+});
+
+// ---------- Router ----------
+function router(){
+  const hash = location.hash || '#/home';
+  const parts = hash.replace('#/','').split('/');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.navlinks a').forEach(a=>a.classList.remove('active'));
+
+  if(parts[0]==='book' && parts[1]){
+    document.getElementById('page-detail').classList.add('active');
+    renderDetail(parts[1]);
+  } else if(parts[0]==='catalogue'){
+    document.getElementById('page-catalogue').classList.add('active');
+    document.querySelector('[data-route="/catalogue"]').classList.add('active');
+    renderCatalogueGrid();
+  } else if(parts[0]==='search'){
+    document.getElementById('page-search').classList.add('active');
+    document.querySelector('[data-route="/search"]').classList.add('active');
+  } else if(parts[0]==='about'){
+    document.getElementById('page-about').classList.add('active');
+    document.querySelector('[data-route="/about"]').classList.add('active');
+  } else if(parts[0]==='rules'){
+    document.getElementById('page-rules').classList.add('active');
+    document.querySelector('[data-route="/rules"]').classList.add('active');
+  } else if(parts[0]==='contact'){
+    document.getElementById('page-contact').classList.add('active');
+    document.querySelector('[data-route="/contact"]').classList.add('active');
+  } else {
+    document.getElementById('page-home').classList.add('active');
+    document.querySelector('[data-route="/home"]').classList.add('active');
+  }
+  document.getElementById('navlinks').classList.remove('open');
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', router);
+document.getElementById('burger').addEventListener('click', ()=>{
+  document.getElementById('navlinks').classList.toggle('open');
+});
+
+loadBooks();
+loadSettings();
+router();
+</script>
+</body>
+</html>
